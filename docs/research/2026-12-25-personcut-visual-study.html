@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PersonCut · 双主题视觉研究样板</title>
+  <style>
+    :root[data-theme="dark"] { color-scheme: dark; --background: #1c1c1e; --sidebar: #262628; --card: #28282b; --raised: #343437; --hover: #303033; --selected: #39332b; --foreground: #f2f2f3; --secondaryText: #c7c7cc; --mutedText: #a1a1a8; --disabledText: #74747b; --border: #3a3a3d; --inputBorder: #808088; --primary: #f2a34a; --primaryHover: #ffb862; --primaryText: #21160a; --primaryBorder: #f2a34a; --link: #f2b366; --focus: #f2b366; --success: #83d6a3; --successSoft: #213b2b; --warning: #f2bb73; --warningSoft: #3b2d1f; --error: #ff9994; --errorSoft: #41282b; --info: #94b8ff; --infoSoft: #23304a; --neutral: #c7c7cc; --neutralSoft: #343437; }
+    :root[data-theme="light"] { color-scheme: light; --background: #f6f6f7; --sidebar: #ececef; --card: #ffffff; --raised: #f1f1f3; --hover: #f3f3f5; --selected: #fff1e3; --foreground: #1c1c1e; --secondaryText: #45454c; --mutedText: #606068; --disabledText: #85858c; --border: #dedee3; --inputBorder: #85858d; --primary: #e9822b; --primaryHover: #df7721; --primaryText: #21160a; --primaryBorder: #a65313; --link: #9d4a0f; --focus: #9d4a0f; --success: #206843; --successSoft: #edf6ef; --warning: #a05a10; --warningSoft: #fff5e7; --error: #b23232; --errorSoft: #fff0f0; --info: #2d5da8; --infoSoft: #eef3ff; --neutral: #5b5b64; --neutralSoft: #f1f1f3; }
+    * { box-sizing: border-box; }
+    html { overflow-y: scroll; }
+    body { margin: 0; color: var(--foreground); background: var(--background); font: 14px/22px -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
+    h1,h2,h3,p { margin: 0; }
+    button,input,select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    button { transition: background 140ms, color 140ms; }
+    html.theme-changing * { transition: none !important; }
+    button:disabled { cursor: not-allowed; color: var(--disabledText); }
+    .study-header { max-width: 1320px; margin: auto; padding: 22px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .study-header strong { font-size: 16px; font-weight: 600; }
+    .study-header p { margin-top: 4px; color: var(--mutedText); font-size: 13px; line-height: 20px; }
+    .theme-switch { display: flex; gap: 4px; padding: 4px; background: var(--raised); border-radius: 10px; flex-shrink: 0; }
+    .theme-switch button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 7px; background: transparent; color: var(--secondaryText); }
+    .theme-switch button[aria-pressed="true"] { background: var(--card); color: var(--foreground); font-weight: 500; }
+    .shell { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: 200px minmax(0,1fr); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; min-height: 780px; }
+    .sidebar { padding: 28px 12px 22px; display: flex; flex-direction: column; background: var(--sidebar); border-right: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; margin-bottom: 28px; font-size: 18px; line-height: 24px; font-weight: 600; }
+    .brand-symbol { width: 32px; height: 32px; border-radius: 9px; background: var(--raised); display: grid; place-items: center; color: var(--secondaryText); }
+    .brand small { display: block; color: var(--mutedText); font-size: 12px; line-height: 18px; font-weight: 400; }
+    .sidebar nav { display: grid; gap: 4px; }
+    .sidebar nav button { display: flex; align-items: center; gap: 10px; padding: 0 12px; min-height: 40px; border: 0; background: transparent; color: var(--secondaryText); border-radius: 8px; text-align: left; }
+    .sidebar nav button:hover { background: var(--hover); }
+    .sidebar nav button[aria-current="page"] { background: var(--raised); color: var(--foreground); font-weight: 500; }
+    .sidebar nav button[aria-current="page"] svg { color: var(--link); }
+    .sidebar nav .count { margin-left: auto; font-size: 12px; color: var(--mutedText); font-variant-numeric: tabular-nums; }
+    .sidebar-footer { margin-top: auto; padding: 24px 8px 0; font-size: 12px; line-height: 18px; color: var(--mutedText); }
+    .sidebar-footer strong { display: block; color: var(--secondaryText); font-weight: 500; margin-bottom: 6px; }
+    svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .sidebar nav svg { width: 18px; height: 18px; }
+    main { padding: 28px; background: var(--background); min-width: 0; }
+    .page-intro { margin-bottom: 24px; }
+    .page-intro h1 { font-size: 24px; line-height: 32px; font-weight: 600; }
+    .page-intro p { font-size: 13px; line-height: 20px; color: var(--mutedText); margin-top: 6px; }
+    .stack { display: grid; gap: 20px; }
+    .card { min-width: 0; padding: 20px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+    h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+    .description { color: var(--secondaryText); font-size: 13px; line-height: 20px; }
+    .metadata { color: var(--mutedText); font-size: 12px; line-height: 18px; }
+    .directories,.stats,.workspace { display: grid; gap: 16px; }
+    .directories { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .directory-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 500; }
+    .directory-title > span { display: flex; align-items: center; gap: 8px; }
+    .path { display: block; margin-top: 8px; color: var(--mutedText); font-size: 12px; line-height: 18px; overflow-wrap: anywhere; }
+    .stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .stat-number { margin: 8px 0 6px; font-size: 28px; line-height: 34px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .actions { display: flex; gap: 8px; align-items: center; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; font-size: 14px; line-height: 20px; font-weight: 500; border: 1px solid var(--inputBorder); border-radius: 8px; background: var(--card); color: var(--foreground); white-space: nowrap; }
+    .button:hover:enabled { background: var(--hover); }
+    .button.primary { color: var(--primaryText); background: var(--primary); border-color: var(--primaryBorder); }
+    .button.primary:hover:enabled { background: var(--primaryHover); }
+    .button.quiet { border-color: transparent; background: var(--raised); }
+    .button:disabled { opacity: .45; }
+    .button.link { border-color: transparent; background: transparent; color: var(--link); padding: 0 6px; }
+    .workspace { grid-template-columns: minmax(0,1fr) 300px; align-items: start; }
+    .library { padding: 0; overflow: hidden; }
+    .library-heading { padding: 20px; }
+    .library-heading .description { margin-top: 4px; }
+    .filters { display: grid; grid-template-columns: minmax(0,1fr) 140px; gap: 8px; margin-top: 16px; }
+    input[type="search"],input[type="number"],select { min-height: 36px; width: 100%; min-width: 0; padding: 0 10px; color: var(--foreground); background: var(--card); border: 1px solid var(--inputBorder); border-radius: 8px; }
+    select { appearance: none; -webkit-appearance: none; height: 36px; padding-right: 32px; background-image: linear-gradient(45deg,transparent 50%,var(--mutedText) 50%),linear-gradient(135deg,var(--mutedText) 50%,transparent 50%); background-size: 5px 5px,5px 5px; background-position: calc(100% - 15px) 15px,calc(100% - 10px) 15px; background-repeat: no-repeat; }
+    input::placeholder { color: var(--mutedText); }
+    input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); flex-shrink: 0; }
+    .selection { background: var(--raised); padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: 13px; line-height: 20px; border-block: 1px solid var(--border); }
+    .selection .actions { gap: 12px; }
+    .selection button { border: 0; padding: 0; background: none; color: var(--link); font-size: 13px; line-height: 20px; }
+    .rows { display: grid; }
+    .recording { display: grid; grid-template-columns: 18px minmax(0,1fr) auto; align-items: center; gap: 12px; min-height: 72px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+    .recording:hover { background: var(--hover); }
+    .recording:has(input:checked) { background: var(--selected); }
+    .recording strong { display: block; font-size: 14px; line-height: 22px; font-weight: 500; overflow-wrap: anywhere; }
+    .recording small { display: block; margin-top: 3px; font-size: 12px; line-height: 18px; color: var(--mutedText); }
+    .status { display: inline-flex; align-items: center; gap: 5px; border-radius: 6px; padding: 3px 7px; font-size: 12px; line-height: 18px; white-space: nowrap; background: var(--neutralSoft); color: var(--neutral); }
+    .status.success { background: var(--successSoft); color: var(--success); }
+    .status.warning { background: var(--warningSoft); color: var(--warning); }
+    .status.error { background: var(--errorSoft); color: var(--error); }
+    .status.info { background: var(--infoSoft); color: var(--info); }
+    .library-foot { padding: 14px 20px; display: flex; justify-content: space-between; gap: 10px; }
+    .review h2 { margin-bottom: 6px; }
+    .media-frame { aspect-ratio: 16 / 9; display: grid; place-items: center; text-align: center; background: #101012; color: #b9b9c0; margin: 16px 0; border-radius: 8px; padding: 20px; font-size: 13px; line-height: 20px; }
+    .media-frame svg { width: 26px; height: 26px; margin: 0 auto 8px; display: block; }
+    .interval { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; }
+    .notice { display: flex; gap: 8px; padding: 12px; border-radius: 8px; font-size: 13px; line-height: 20px; }
+    .notice.warning { background: var(--warningSoft); color: var(--warning); }
+    .notice.error { background: var(--errorSoft); color: var(--error); }
+    .notice svg { margin-top: 2px; }
+    .review .notice { margin-top: 16px; }
+    .review .button { width: 100%; margin-top: 16px; }
+    .field-row { padding: 16px 0; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: minmax(0,1fr) 220px; gap: 24px; align-items: center; }
+    .field-row:last-child { border: 0; padding-bottom: 0; }
+    .field-row strong { font-weight: 500; }
+    .field-row p { margin-top: 4px; }
+    .settings-save { display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+    .activity { display: flex; gap: 12px; align-items: flex-start; padding: 18px 0; border-bottom: 1px solid var(--border); }
+    .activity:last-child { border-bottom: 0; padding-bottom: 0; }
+    .activity .status { margin-top: 2px; }
+    .activity strong { font-weight: 500; }
+    .activity p { margin-top: 4px; }
+    [hidden] { display: none !important; }
+    .study-foot { max-width: 1320px; margin: 20px auto 36px; padding: 0 24px; color: var(--mutedText); font-size: 13px; line-height: 20px; }
+    .study-foot a { color: var(--link); }
+    .study-foot details { margin-top: 16px; }
+    .study-foot summary { cursor: pointer; color: var(--secondaryText); }
+    .swatches { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+    .swatch { display: flex; gap: 8px; align-items: center; color: var(--secondaryText); }
+    .swatch i { width: 28px; height: 28px; border: 1px solid var(--inputBorder); border-radius: 7px; flex-shrink: 0; }
+    .swatch small { display: block; font-size: 12px; color: var(--mutedText); line-height: 18px; }
+    @media (max-width: 1150px) { main { padding: 20px; } .workspace { grid-template-columns: minmax(0,1fr) 270px; } .recording { padding-inline: 16px; gap: 8px; } .selection { padding-inline: 16px; } .card { padding: 16px; } .library { padding: 0; } }
+    @media (max-width: 960px) { .shell { grid-template-columns: 168px minmax(0,1fr); } .workspace { grid-template-columns: minmax(0,1fr); } .review { display: none; } .directories { grid-template-columns: 1fr; } .field-row { grid-template-columns: minmax(0,1fr); gap: 12px; } .swatches { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media (max-width: 650px) { .study-header { align-items: start; flex-direction: column; } .shell { display: block; border-radius: 0; } .sidebar { display: none; } .stats { grid-template-columns: 1fr; } .toolbar { flex-wrap: wrap; } .recording { grid-template-columns: 18px minmax(0,1fr); } .recording .status { grid-column: 2; justify-self: start; } .filters { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true"><defs>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M4 6h4l2-3h4l2 3h4v14H4z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="library-icon" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 4v16M18 4l4 16"/></symbol>
+    <symbol id="settings-icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></symbol>
+    <symbol id="activity-icon" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+    <symbol id="folder-icon" viewBox="0 0 24 24"><path d="M3 7h7l2 3h9l-2 10H3zM3 7V4h7l2 3h8v3"/></symbol>
+    <symbol id="play-icon" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></symbol>
+    <symbol id="check-icon" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+    <symbol id="warn-icon" viewBox="0 0 24 24"><path d="M12 3L2 21h20zM12 9v5M12 17v1"/></symbol>
+  </defs></svg>
+  <header class="study-header">
+    <div><strong>PersonCut · 双主题视觉研究</strong><p>提议样板，非 Purrge 官方规范。页面数据仅用于展示层级与密度。</p></div>
+    <div class="theme-switch" role="group" aria-label="样板外观"><button type="button" data-mode="dark" aria-pressed="true">暗黑</button><button type="button" data-mode="light" aria-pressed="false">明亮</button></div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-symbol"><svg aria-hidden="true"><use href="#camera"/></svg></span><span>PersonCut<small>本地录像整理</small></span></div>
+      <nav aria-label="样板页面">
+        <button type="button" data-page="library" aria-current="page"><svg aria-hidden="true"><use href="#library-icon"/></svg>录像库<span class="count">67</span></button>
+        <button type="button" data-page="settings"><svg aria-hidden="true"><use href="#settings-icon"/></svg>处理设置</button>
+        <button type="button" data-page="activity"><svg aria-hidden="true"><use href="#activity-icon"/></svg>活动记录</button>
+      </nav>
+      <div class="sidebar-footer"><strong>✓ 工作空间已就绪</strong>录像始终留在本地<br>电脑计算 · NAS 存储<br><br>视觉研究样板 · 2026.12.25</div>
+    </aside>
+    <main>
+      <section id="library-page" aria-label="录像库样板">
+        <div class="page-intro"><h1>录像库</h1><p>从长时间录像中，整理值得保留的片段。</p></div>
+        <div class="stack">
+          <div class="directories">
+            <div class="card"><div class="directory-title"><span><svg aria-hidden="true"><use href="#folder-icon"/></svg>原片目录</span><span class="metadata">只读</span></div><span class="path">/Volumes/NAS/小米录像</span></div>
+            <div class="card"><div class="directory-title"><span><svg aria-hidden="true"><use href="#folder-icon"/></svg>片段输出</span><span class="metadata">独立存放</span></div><span class="path">/Volumes/NAS/PersonCut片段</span></div>
+          </div>
+          <div class="stats">
+            <div class="card"><span class="metadata">录像文件</span><p class="stat-number">67</p><span class="metadata">原片合计 6.9 GB</span></div>
+            <div class="card"><span class="metadata">检测保留时长</span><p class="stat-number">25:30</p><span class="metadata">已分析 19 个文件</span></div>
+            <div class="card"><span class="metadata">预计时长减少</span><p class="stat-number">73%</p><span class="metadata">按已分析时长估算</span></div>
+          </div>
+          <div class="toolbar"><span class="description" id="study-state" role="status">✓ 工作空间已就绪</span><div class="actions"><button class="button" type="button" data-preview-action>扫描目录</button><button class="button primary" type="button" data-preview-action>开始分析</button></div></div>
+          <div class="workspace">
+            <div class="card library">
+              <div class="library-heading"><h2>录像文件</h2><p class="description">查看检测结果，复核后再处理原片。</p><div class="filters"><input type="search" aria-label="样板搜索录像" placeholder="搜索录像文件"><select aria-label="样板筛选状态"><option value="all">全部状态</option><option value="success">已导出</option><option value="warning">未检出人</option><option value="error">处理失败</option></select></div></div>
+              <div class="selection"><span id="selection-count">已选 1 个</span><div class="actions"><button type="button" id="clear-selection">清空选择</button><span class="metadata">仅展示选择状态</span></div></div>
+              <div class="rows">
+                <label class="recording" data-status="info"><input type="checkbox" aria-label="选择门口录像" checked><span><strong>门口_20261223_081000.mp4</strong><small>05:00 · 87.0 MB · 小米摄像机 / 门口</small></span><span class="status info">↗ 待导出</span></label>
+                <label class="recording" data-status="success"><input type="checkbox" aria-label="选择客厅录像"><span><strong>客厅_20261223_081100.mp4</strong><small>05:00 · 87.6 MB · 小米摄像机 / 客厅</small></span><span class="status success">✓ 已导出</span></label>
+                <label class="recording" data-status="warning"><input type="checkbox" aria-label="选择走廊录像"><span><strong>走廊_20261223_081200.mp4</strong><small>05:00 · 88.1 MB · 小米摄像机 / 走廊</small></span><span class="status warning">! 未检出人</span></label>
+                <label class="recording" data-status="error"><input type="checkbox" aria-label="选择失败录像"><span><strong>门口_20261223_081300.mp4</strong><small>05:00 · 88.6 MB · 请查看错误详情</small></span><span class="status error">× 处理失败</span></label>
+                <label class="recording" data-status="neutral"><input type="checkbox" aria-label="选择待分析录像"><span><strong>客厅_20261223_081400.mp4</strong><small>89.3 MB · 小米摄像机 / 客厅</small></span><span class="status">○ 待分析</span></label>
+              </div>
+              <footer class="library-foot metadata"><span id="visible-count">展示 5 个样例</span><span>第 1 页</span></footer>
+            </div>
+            <div class="card review"><h2>录像复核</h2><p class="metadata">门口_20261223_081000.mp4</p><div class="media-frame"><div><svg aria-hidden="true"><use href="#play-icon"/></svg>视频区域保持中性深色<br>样板没有加载真实录像</div></div><div class="toolbar"><strong>保留区间</strong><span class="metadata">01:25 / 05:00</span></div><div class="interval"><span>00:24 — 01:01</span><span class="metadata">00:37</span></div><div class="interval"><span>02:08 — 02:34</span><span class="metadata">00:26</span></div><div class="interval"><span>03:56 — 04:18</span><span class="metadata">00:22</span></div><div class="notice warning"><svg aria-hidden="true"><use href="#warn-icon"/></svg><span>未检出不代表无人，请人工复核原片。</span></div><button class="button primary" type="button" data-preview-action>导出保留片段</button></div>
+          </div>
+        </div>
+      </section>
+      <section id="settings-page" aria-label="处理设置样板" hidden>
+        <div class="page-intro"><h1>处理设置</h1><p>统一的文字层级、控件高度和区块间距。</p></div>
+        <div class="stack">
+          <div class="card"><h2>处理速度</h2><div class="field-row"><div><strong>同时分析</strong><p class="description">多段录像一起处理，提高整批分析速度。</p></div><select aria-label="样板同时分析"><option>自动选择（推荐）</option>1 段录像</option>2 段录像</option></select></div><p class="metadata" style="margin-top:12px">这里仅示意控件外观，不表示新增了调度功能。</p></div>
+          <div class="card"><h2>片段导出</h2><div class="field-row"><div><strong>导出模式</strong><p class="description">按需要选择处理速度与裁剪精度。</p></div><select aria-label="样板导出模式"><option>快速复制（默认）</option>精确转码</option></select></div><div class="notice warning" style="margin-top:16px"><svg aria-hidden="true"><use href="#warn-icon"/></svg><span>切换模式后保留分析结果与已有片段，重新导出使用所选模式。</span></div></div>
+          <div class="card"><h2>人物检测</h2><div class="field-row"><div><strong>采样帧率</strong><p class="description">更高的采样率会增加处理时间。</p></div><input type="number" value="2" min="1" max="30" aria-label="样板采样帧率"></div><div class="field-row"><div><strong>检测置信度</strong><p class="description">调低可保留更多可能有人出现的区间。</p></div><input type="number" value="0.35" min="0" max="1" step="0.05" aria-label="样板检测置信度"></div></div>
+          <div class="settings-save"><span class="metadata">✓ 配置已保存 · 样板不写入设置</span><div class="actions"><button class="button" type="button" disabled>撤销更改</button><button class="button primary" type="button" disabled>保存配置</button></div></div>
+        </div>
+      </section>
+      <section id="activity-page" aria-label="活动记录样板" hidden>
+        <div class="page-intro"><h1>活动记录</h1><p>明确区分结果、原因、时间和下一步动作。</p></div>
+        <div class="stack"><div class="card"><h2>最近处理</h2><div class="activity"><span class="status success">✓ 成功</span><div><strong>客厅录像已导出</strong><p class="description">保留片段 3 个，原片仍保留在原目录。</p><p class="metadata">2026-12-25 01:40 · 样例记录</p></div></div><div class="activity"><span class="status warning">! 待复核</span><div><strong>走廊录像未检出人</strong><p class="description">检测可能漏掉短暂出现的人，建议查看原片。</p><p class="metadata">2026-12-25 01:39 · 样例记录</p></div></div><div class="activity"><span class="status error">× 失败</span><div><strong>暂时无法读取 NAS 上的门口录像</strong><p class="description">目录连接中断。恢复连接后可重新分析。</p><p class="metadata">2026-12-25 01:38 · 样例记录</p></div></div></div><div class="notice error"><svg aria-hidden="true"><use href="#warn-icon"/></svg><span>错误说明保持足够对比度，不将整段文字降为禁用灰。</span></div></div>
+      </section>
+    </main>
+  </div>
+  <footer class="study-foot"><p>样板只演示视觉：主题、页面、筛选和选择可操作；扫描、分析、导出、保存均不连接实际程序。</p><p style="margin-top:6px">正文 14px / 22px · 说明 13px / 20px · 元数据 12px / 18px · 页面标题 24px / 32px · 区块 gap 20px · 同级卡片 gap 16px</p><p style="margin-top:6px"><a href="./2026-12-25-purrge-ui-review.md">详细研究报告</a> · <a href="./2026-12-25-personcut-visual-tokens.json">完整视觉参数</a></p><details><summary>查看当前主题色板</summary><div class="swatches" id="swatches"></div></details></footer>
+  <script>
+    const root = document.documentElement;
+    const pageButtons = [...document.querySelectorAll('[data-page]')];
+    document.querySelectorAll('[data-preview-action]').forEach(button => button.addEventListener('click', () => { document.getElementById('study-state').textContent = '仅展示按钮状态，不处理文件'; }));
+    document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => {
+      root.classList.add('theme-changing');
+      root.dataset.theme = button.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      updateSwatches();
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-changing')));
+    }));
+    pageButtons.forEach(button => button.addEventListener('click', () => {
+      pageButtons.forEach(item => { if (item === button) item.setAttribute('aria-current','page'); else item.removeAttribute('aria-current'); });
+      ['library','settings','activity'].forEach(page => { document.getElementById(page+'-page').hidden = page !== button.dataset.page; });
+    }));
+    const rows = [...document.querySelectorAll('.recording')];
+    function updateSelection() {
+      document.getElementById('selection-count').textContent = '已选 '+rows.filter(row => row.querySelector('input').checked).length+' 个';
+    }
+    rows.forEach(row => row.querySelector('input').addEventListener('change', updateSelection));
+    document.getElementById('clear-selection').addEventListener('click', () => { rows.forEach(row => { row.querySelector('input').checked = false; }); updateSelection(); });
+    const search = document.querySelector('input[type="search"]');
+    const filter = document.querySelector('select[aria-label="样板筛选状态"]');
+    function updateRows() {
+      rows.forEach(row => { row.hidden = !row.textContent.toLowerCase().includes(search.value.toLowerCase()) || (filter.value !== 'all' && row.dataset.status !== filter.value); });
+      document.getElementById('visible-count').textContent = '展示 '+rows.filter(row => !row.hidden).length+' 个样例';
+    }
+    search.addEventListener('input',updateRows); filter.addEventListener('change',updateRows);
+    function updateSwatches() {
+      const names = [['background','页面'],['sidebar','侧栏'],['card','卡片'],['raised','次级面'],['foreground','主文字'],['secondaryText','正文说明'],['mutedText','辅助文字'],['primary','主操作']];
+      const style = getComputedStyle(root);
+      const host = document.getElementById('swatches'); host.replaceChildren();
+      names.forEach(([key,label]) => {
+        const value = style.getPropertyValue('--'+key).trim();
+        const item = document.createElement('div'); item.className = 'swatch';
+        const chip = document.createElement('i'); chip.style.background = value; chip.setAttribute('aria-hidden','true');
+        const text = document.createElement('span'); text.textContent = label;
+        const code = document.createElement('small'); code.textContent = value; text.appendChild(code);
+        item.append(chip,text); host.appendChild(item);
+      });
+    }
+    updateSwatches();
+  </script>
+</body>
+</html>

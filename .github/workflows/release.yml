@@ -1,0 +1,114 @@
+name: Publish macOS release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to publish; leave blank to validate the current branch'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    env:
+      REQUESTED_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+      CARGO_BUILD_JOBS: '2'
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install the pinned Rust toolchain
+        run: |
+          toolchain="$(python3 -c 'import tomllib; print(tomllib.load(open("rust-toolchain.toml", "rb"))["toolchain"]["channel"])')"
+          rustup toolchain install "$toolchain" --profile minimal
+
+      - name: Cache Rust compilation
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install dependencies
+        run: npm ci --registry=https://registry.npmjs.org
+
+      - name: Check release versions
+        run: |
+          tag="${REQUESTED_TAG:-v$(node -p "require('./package.json').version")}"
+          npm run release:check -- "$tag"
+          printf 'RELEASE_TAG=%s\n' "$tag" >> "$GITHUB_ENV"
+
+      - name: Install FFmpeg for tests
+        run: brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
+
+      - name: Test the frontend
+        run: npm test
+
+      - name: Build and test the Vision helper
+        run: |
+          npm run native:build
+          python3 scripts/test-native.py
+
+      - name: Test the Rust engine
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Build the macOS application
+        run: npm run desktop:build
+
+      - name: Package and verify the installers
+        run: npm run desktop:package
+
+      - name: Save the verified packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: PersonCut-${{ env.RELEASE_TAG }}-macOS
+          path: artifacts/releases/${{ env.RELEASE_TAG }}/*
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Publish the GitHub release
+        if: github.event_name == 'push' || inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          notes="docs/releases/$RELEASE_TAG.md"
+          packages="artifacts/releases/$RELEASE_TAG"
+          state="$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft 2>/dev/null || true)"
+          if [[ "$state" == "false" ]]; then
+            echo "This release is already published; existing assets are preserved."
+            exit 0
+          fi
+          if [[ "$state" == "true" ]]; then
+            gh release edit "$RELEASE_TAG" --title "PersonCut ${RELEASE_TAG#v}" --notes-file "$notes"
+            gh release upload "$RELEASE_TAG" "$packages"/* --clobber
+          else
+            gh release create "$RELEASE_TAG" "$packages"/* --verify-tag --draft \
+              --title "PersonCut ${RELEASE_TAG#v}" --notes-file "$notes"
+          fi
+          gh release edit "$RELEASE_TAG" --draft=false

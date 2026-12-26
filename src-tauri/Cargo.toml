@@ -1,0 +1,42 @@
+[package]
+name = "personcut"
+version = "0.1.0"
+description = "Local person-aware surveillance video cleanup"
+authors = ["PersonCut contributors"]
+license = "MIT"
+edition = "2024"
+rust-version = "1.100"
+default-run = "personcut"
+
+[lib]
+name = "personcut_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "=2.8.1", features = [] }
+
+[features]
+default = []
+custom-protocol = ["tauri/custom-protocol"]
+
+[dependencies]
+tauri = { version = "=2.13.1", features = ["protocol-asset", "tray-icon"] }
+tauri-plugin-dialog = "=2.9.0"
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+uuid = { version = "=1.30.0", features = ["v4", "serde"] }
+chrono = { version = "=0.4.46", features = ["serde"] }
+anyhow = "=1.0.105"
+tempfile = "=3.27.0"
+fs2 = "=0.4.3"
+
+[target.'cfg(any(target_os = "macos", windows))'.dependencies]
+trash = { version = "=5.4.2", default-features = false, features = ["coinit_apartmentthreaded"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[lints.clippy]
+unwrap_used = "warn"
